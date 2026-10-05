@@ -28,7 +28,7 @@ export async function writeTaskEvent(input: WriteTaskEventInput): Promise<void> 
     task_id: input.taskId,
     actor_id: input.actorId,
     event_type: input.eventType,
-    metadata: input.metadata ?? {},
+    metadata: (input.metadata ?? {}) as never,
   });
 
   if (error) {

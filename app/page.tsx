@@ -1,16 +1,8 @@
-import { Suspense } from 'react';
+// app/page.tsx
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/session';
 
-async function RootRedirect() {
+export default async function RootPage() {
   const user = await getCurrentUser();
   redirect(user ? '/dashboard' : '/login');
-}
-
-export default function RootPage() {
-  return (
-    <Suspense fallback={null}>
-      <RootRedirect />
-    </Suspense>
-  );
 }

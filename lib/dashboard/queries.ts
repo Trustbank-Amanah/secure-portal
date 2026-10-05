@@ -3,6 +3,8 @@ import 'server-only';
 
 import { createClient } from '@/lib/supabase/server';
 import type { Database } from '@/types/database';
+import { getCurrentUser } from '@/lib/auth/session';
+
 
 export type TaskStatus = Database['public']['Enums']['task_status'];
 
@@ -46,10 +48,7 @@ export interface RecentFile {
  * RLS handles all filtering; we only need the id for counts.
  */
 async function currentUserId(): Promise<string | null> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   return user?.id ?? null;
 }
 
@@ -140,17 +139,17 @@ export async function getAttentionTasks(limit = 5): Promise<AttentionTask[]> {
 
   if (error || !data) return [];
 
-  return data
-    .map((row) => row.task)
-    .filter((t): t is NonNullable<typeof t> => t !== null)
-    .map((t) => ({
-      id: t.id,
-      title: t.title,
-      status: t.status,
-      deadline: t.deadline,
-      progress: t.progress,
-      priority: t.priority,
-    }));
+      const tasks: AttentionTask[] = [];
+      for (const row of data) {
+        const t = row.task as unknown as AttentionTask | AttentionTask[] | null;
+        if (!t) continue;
+        if (Array.isArray(t)) {
+          for (const item of t) tasks.push(item);
+        } else {
+          tasks.push(t);
+        }
+      }
+      return tasks;
 }
 
 // ---------------------------------------------------------------------------

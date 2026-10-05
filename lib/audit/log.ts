@@ -25,7 +25,7 @@ export async function writeAuditEvent(event: AuditEvent): Promise<void> {
     action: event.action,
     entity_type: event.entityType ?? null,
     entity_id: event.entityId ?? null,
-    metadata: event.metadata ?? {},
+    metadata: (event.metadata ?? {}) as never,
     ip: event.ip ?? null,
     user_agent: event.userAgent ?? null,
   });

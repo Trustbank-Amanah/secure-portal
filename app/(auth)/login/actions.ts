@@ -30,11 +30,10 @@ export async function loginAction(
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
     if (error || !data.user) {
-      // Generic message — do not reveal whether the email exists.
       return { ok: false, error: 'Invalid email or password.' };
     }
 
-    // Resolve profile + membership for audit metadata.
+    // Verify the user has an organization membership before allowing sign-in.
     const { data: membership } = await supabaseAdmin
       .from('organization_members')
       .select('id')
@@ -45,9 +44,16 @@ export async function loginAction(
       await supabase.auth.signOut();
       return {
         ok: false,
-        error: 'Invalid email or password.',
+        error: 'Your account is not assigned to an organization yet. Contact an administrator.',
       };
     }
+
+    // Resolve the profile for audit metadata.
+    const { data: profile } = await supabaseAdmin
+      .from('profiles')
+      .select('default_organization_id')
+      .eq('id', data.user.id)
+      .maybeSingle();
 
     const h = await headers();
     await writeAuditEvent({
@@ -60,7 +66,6 @@ export async function loginAction(
       userAgent: h.get('user-agent') ?? null,
     });
 
-    // Return success; client will navigate so cookies are picked up cleanly.
     return { ok: true, data: { next } };
   } catch (error) {
     return toActionResult(error);

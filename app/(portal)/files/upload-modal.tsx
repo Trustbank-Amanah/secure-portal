@@ -2,7 +2,7 @@
 'use client';
 
 import { useActionState, useEffect, useRef, useState, startTransition } from 'react';
-import { createClient } from '@/lib/supabase/browser';
+import { createClient } from '@/lib/supabase/client';
 import { MAX_FILE_BYTES, ALLOWED_MIME_TYPES, humanFileSize } from '@/lib/files/constants';
 import {
   createUploadSlotAction,
@@ -12,12 +12,16 @@ import {
 import type { ActionResult } from '@/lib/errors';
 import { useRouter } from 'next/navigation';
 
-
 type Slot = { documentId: string; uploadUrl: string; path: string };
 
-const initialSlotState: ActionResult<Slot> = { ok: true, data: { documentId: '', uploadUrl: '', path: '' } };
-const initialConfirmState: ActionResult<{ documentId: string }> = { ok: true, data: { documentId: '' } };
-
+const initialSlotState: ActionResult<Slot> = {
+  ok: true,
+  data: { documentId: '', uploadUrl: '', path: '' },
+};
+const initialConfirmState: ActionResult<{ documentId: string }> = {
+  ok: true,
+  data: { documentId: '' },
+};
 
 export function UploadModal({ onClose }: { onClose: () => void }) {
   const [file, setFile] = useState<File | null>(null);
@@ -30,8 +34,6 @@ export function UploadModal({ onClose }: { onClose: () => void }) {
   const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
 
-
-  // Client-side pre-validation before submitting to the Server Action.
   function validateFile(f: File): string | null {
     if (f.size > MAX_FILE_BYTES) {
       return `File is too large (${humanFileSize(f.size)}). Maximum is ${humanFileSize(MAX_FILE_BYTES)}.`;
@@ -48,7 +50,6 @@ export function UploadModal({ onClose }: { onClose: () => void }) {
     setClientError(f ? validateFile(f) : null);
   }
 
-  // Stage 1: after the slot is issued, PUT the file bytes to storage.
   useEffect(() => {
     if (!slotState.ok) return;
     if (!slotState.data.documentId || !file) return;
@@ -79,14 +80,13 @@ export function UploadModal({ onClose }: { onClose: () => void }) {
     })();
   }, [slotState, file, status, confirmAction]);
 
-  // Stage 3: after confirmation, close the modal.
   useEffect(() => {
     if (confirmState.ok && confirmState.data.documentId) {
       setStatus('done');
       router.refresh();
       setTimeout(onClose, 500);
     }
-  }, [confirmState, onClose]);
+  }, [confirmState, onClose, router]);
 
   const busy = isSlotPending || status === 'uploading' || status === 'confirming' || isConfirmPending;
 
@@ -107,15 +107,9 @@ export function UploadModal({ onClose }: { onClose: () => void }) {
               required
               className="mt-1 block w-full text-sm text-slate-600"
             />
-            {file && (
-              <input type="hidden" name="filename" value={file.name} />
-            )}
-            {file && (
-              <input type="hidden" name="mimeType" value={file.type} />
-            )}
-            {file && (
-              <input type="hidden" name="sizeBytes" value={file.size} />
-            )}
+            {file && <input type="hidden" name="filename" value={file.name} />}
+            {file && <input type="hidden" name="mimeType" value={file.type} />}
+            {file && <input type="hidden" name="sizeBytes" value={file.size} />}
           </div>
 
           <div>
@@ -130,7 +124,9 @@ export function UploadModal({ onClose }: { onClose: () => void }) {
           </div>
 
           <div>
-            <label htmlFor="description" className="block text-sm font-medium text-slate-700">Description (optional)</label>
+            <label htmlFor="description" className="block text-sm font-medium text-slate-700">
+              Description (optional)
+            </label>
             <textarea
               id="description"
               name="description"
@@ -162,7 +158,12 @@ export function UploadModal({ onClose }: { onClose: () => void }) {
           )}
 
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={onClose} disabled={busy} className="rounded-md px-3 py-2 text-sm text-slate-600 hover:bg-slate-100">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={busy}
+              className="rounded-md px-3 py-2 text-sm text-slate-600 hover:bg-slate-100"
+            >
               Cancel
             </button>
             <button

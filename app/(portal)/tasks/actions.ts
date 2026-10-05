@@ -238,15 +238,23 @@ export async function updateStatusAction(
     }
 
     // Update
-    const update: Record<string, unknown> = { status: next };
-    if (next === 'completed') {
-      update.completed_at = new Date().toISOString();
-      update.progress = 100;
-    } else if (task.status === 'completed') {
-      update.completed_at = null;
-    }
+      const update: {
+        status: TaskStatus;
+        completed_at?: string | null;
+        progress?: number;
+      } = { status: next };
 
-    const { error } = await supabaseAdmin.from('tasks').update(update).eq('id', taskId);
+      if (next === 'completed') {
+        update.completed_at = new Date().toISOString();
+        update.progress = 100;
+      } else if (task.status === 'completed') {
+        update.completed_at = null;
+      }
+
+      const { error } = await supabaseAdmin
+        .from('tasks')
+        .update(update as never)
+        .eq('id', taskId); 
     if (error) return { ok: false, error: 'Could not update status.' };
 
     await writeTaskEvent({
