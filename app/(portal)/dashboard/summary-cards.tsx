@@ -6,16 +6,12 @@ export async function SummaryCards() {
   const counts = await getSummaryCounts();
 
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      <SummaryCard label="Open tasks" value={counts.openTasks} href="/tasks?filter=open" />
-      <SummaryCard label="Pending tasks" value={counts.pendingTasks} href="/tasks?filter=pending" />
-      <SummaryCard label="Recent files" value={counts.recentFiles} href="/files" />
-      <SummaryCard
-        label="Unread notifications"
-        value={counts.unreadNotifications}
-        href="/notifications"
-      />
-    </div>
+<div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+  <SummaryCard label="Open tasks" value={counts.openTasks} href="/tasks?filter=open" tone="indigo" />
+  <SummaryCard label="Pending tasks" value={counts.pendingTasks} href="/tasks?filter=pending" tone="amber" />
+  <SummaryCard label="Recent files" value={counts.recentFiles} href="/files" tone="emerald" />
+  <SummaryCard label="Unread notifications" value={counts.unreadNotifications} href="/notifications" tone="rose" />
+</div>
   );
 }
 

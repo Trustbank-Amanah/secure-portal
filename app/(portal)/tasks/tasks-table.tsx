@@ -128,10 +128,10 @@ export function TasksTable({ tasks, currentUserId, canCreate }: Props) {
                       ? 'text-amber-600'
                       : 'text-slate-500';
                 return (
-                  <tr key={task.id} className="hover:bg-slate-50">
+                  <tr key={task.id} className="hover:bg-indigo-50/50 transition-colors group">
                     <td className="px-4 py-3">
                       <Link href={`/tasks/${task.id}`} className="group block min-w-0">
-                        <p className="truncate font-medium text-slate-900 group-hover:underline">
+                        <p className="truncate font-medium text-slate-900 group-hover:text-indigo-700 group-hover:underline">
                           {task.title}
                         </p>
                         <p className="mt-0.5 text-xs text-slate-500 md:hidden">

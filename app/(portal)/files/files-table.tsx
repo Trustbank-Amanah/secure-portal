@@ -81,13 +81,13 @@ export function FilesTable({ documents }: { documents: DocumentListRow[] }) {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filtered.map((doc) => (
-                <tr key={doc.id} className="hover:bg-slate-50">
+                <tr key={doc.id} className="hover:bg-indigo-50/50 transition-colors group">
                   <td className="px-4 py-3">
                     <Link href={`/files/${doc.id}`} className="flex items-center gap-3 group">
                       <FileIcon mime={doc.mimeType} />
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <p className="truncate font-medium text-slate-900 group-hover:underline">
+                          <p className="truncate font-medium text-slate-900 group-hover:text-indigo-700 group-hover:underline">
                             {doc.title}
                           </p>
                           {!doc.viewed && (

@@ -10,7 +10,11 @@ import {
   getTaskComments,
   listOrgMembers,
 } from '@/lib/tasks/queries';
-import { loadTaskWithUserRole, canChangeStatus, canEditMetadata } from '@/lib/tasks/lifecycle';
+import {
+  loadTaskWithUserRole,
+  canChangeStatus,
+  canEditMetadata,
+} from '@/lib/tasks/lifecycle';
 import { TaskHeader } from './task-header';
 import { TaskProperties } from './task-properties';
 import { TaskTimeline } from './task-timeline';
@@ -39,13 +43,7 @@ async function TaskDetailView({ taskId }: { taskId: string }) {
   const canComment = hasCapability(user, 'comment.create');
 
   return (
-    <div className="space-y-6">
-      <div>
-        <Link href="/tasks" className="text-sm text-slate-500 hover:text-slate-900">
-          ← Back to tasks
-        </Link>
-      </div>
-
+    <div>
       <TaskHeader
         taskId={task.id}
         title={task.title}
@@ -54,44 +52,60 @@ async function TaskDetailView({ taskId }: { taskId: string }) {
         canChangeStatus={canChange}
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          {task.description && (
-            <section className="rounded-lg border border-slate-200 bg-white p-5">
-              <h2 className="text-sm font-semibold text-slate-900">Description</h2>
-              <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
-                {task.description}
-              </p>
-            </section>
-          )}
-
-          <div className="rounded-lg border border-slate-200 bg-white p-5">
-            <TaskDiscussion
-              taskId={task.id}
-              initialComments={comments}
-              currentUserId={user.id}
-              canComment={canComment}
-              members={members}
-            />
-          </div>
+      <div className="px-6 py-6 space-y-6">
+        <div>
+          <Link
+            href="/tasks"
+            className="text-sm text-slate-500 hover:text-indigo-600 transition-colors"
+          >
+            ← Back to tasks
+          </Link>
         </div>
 
-        <aside className="space-y-4 lg:col-span-1">
-          <TaskProperties
-            taskId={task.id}
-            progress={task.progress}
-            deadline={task.deadline}
-            createdAt={task.createdAt}
-            createdByName={task.createdByName}
-            assignees={task.assignees}
-            members={members}
-            canChangeProgress={canChange}
-            canEditMetadata={canEdit}
-          />
-          <TaskTimeline events={events} />
-        </aside>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
+            {task.description && (
+              <section className="rounded-lg border border-slate-200 bg-white p-5">
+                <h2 className="text-sm font-semibold text-slate-900">Description</h2>
+                <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
+                  {task.description}
+                </p>
+              </section>
+            )}
+
+            <div className="rounded-lg border border-slate-200 bg-white p-5">
+              <TaskDiscussion
+                taskId={task.id}
+                initialComments={comments}
+                currentUserId={user.id}
+                canComment={canComment}
+                members={members}
+              />
+            </div>
+          </div>
+
+          <aside className="space-y-4 lg:col-span-1">
+            <TaskProperties
+              taskId={task.id}
+              progress={task.progress}
+              deadline={task.deadline}
+              createdAt={task.createdAt}
+              createdByName={task.createdByName}
+              assignees={task.assignees}
+              members={members}
+              canChangeProgress={canChange}
+              canEditMetadata={canEdit}
+            />
+            <TaskTimeline events={events} />
+          </aside>
+        </div>
+
+        <MarkReceivedOnView
+          taskId={taskId}
+          isAssignee={isAssignee}
+          currentStatus={task.status}
+        />
       </div>
-            <MarkReceivedOnView taskId={taskId} isAssignee={isAssignee} currentStatus={task.status}/>
     </div>
   );
 }

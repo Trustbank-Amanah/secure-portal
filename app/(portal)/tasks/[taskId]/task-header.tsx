@@ -42,37 +42,44 @@ export function TaskHeader({ taskId, title, status, priority, canChangeStatus }:
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <TaskPriorityBadge priority={priority} />
-          {!canChangeStatus && <TaskStatusBadge status={optimisticStatus} />}
+    <div className="bg-indigo-950 px-6 py-8">
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-medium uppercase tracking-wider text-indigo-300">
+              Task
+            </p>
+            <h1 className="mt-1 text-2xl font-semibold text-white">{title}</h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <TaskPriorityBadge priority={priority} />
+            {!canChangeStatus && <TaskStatusBadge status={optimisticStatus} />}
+          </div>
         </div>
+
+        {canChangeStatus && (
+          <div className="mt-4 flex items-center gap-2">
+            <label htmlFor="status-select" className="text-xs text-indigo-200">
+              Status
+            </label>
+            <select
+              id="status-select"
+              value={optimisticStatus}
+              onChange={(e) => handleStatusChange(e.target.value as TaskStatus)}
+              disabled={pending}
+              className="rounded-md border border-indigo-700 bg-indigo-900 px-3 py-1.5 text-sm text-white focus:border-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-400 disabled:opacity-50"
+            >
+              {Object.entries(STATUS_LABELS).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {error && <p className="mt-2 text-xs text-rose-300">{error}</p>}
       </div>
-
-      {canChangeStatus && (
-        <div className="flex items-center gap-2">
-          <label htmlFor="status-select" className="text-xs text-slate-500">
-            Status
-          </label>
-          <select
-            id="status-select"
-            value={optimisticStatus}
-            onChange={(e) => handleStatusChange(e.target.value as TaskStatus)}
-            disabled={pending}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-500 focus:outline-none focus:ring-1 focus:ring-slate-500 disabled:opacity-50"
-          >
-            {Object.entries(STATUS_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      {error && <p className="text-xs text-red-600">{error}</p>}
     </div>
   );
 }
